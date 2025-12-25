@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>MedEchoLite – Echocardiography System</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- local stylesheet -->
+  <link rel="stylesheet" th:href="@{/styles.css}">
+
+  <style>
+    body { font-size: 14px; }
+    .section-block {
+      background: #fff;
+      padding: 16px;
+      margin-bottom: 18px;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .section-title {
+      font-weight: 700;
+      color: #0b3c5d;
+      border-bottom: 2px solid #dee2e6;
+      margin-bottom: 12px;
+      padding-bottom: 4px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .small-label { font-size: 12px; font-weight: 700; }
+    .input-small { height: 32px; }
+    .carotid-input { width: 120px; }
+    .ref-text {
+      font-size: 11px;
+      color: #6c757d;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+    .unit-hint { font-size: 11px; color: #6c757d; font-weight: 600; }
+  </style>
+</head>
+
+<body class="bg-light">
+
+<!-- Top header -->
+<div class="bg-primary text-white px-4 py-2 d-flex align-items-center"
+     style="font-size:19px; font-weight:600;">
+  <i class="bi bi-heart-pulse me-2" style="font-size:22px;"></i>
+  MedEchoLite — Echocardiography System
+</div>
+
+<div class="container-fluid mt-3">
+
+  <!-- Toolbar -->
+  <div class="d-flex justify-content-end mb-3 gap-2">
+    <button type="reset" form="echoForm" class="btn btn-warning px-4">
+      <i class="bi bi-x-circle me-1"></i> Clear
+    </button>
+    <button type="submit" form="echoForm" class="btn btn-success px-4">
+      <i class="bi bi-save me-1"></i> Save
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form id="echoForm" th:action="@{/report}" th:object="${req}" method="post">
+
+    <!-- 1 — PATIENT INFORMATION -->
+    <div class="section-block">
+      <div class="section-title">
+        <span>1 — Patient Information</span>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-3">
+          <label class="small-label">Name</label>
+          <input th:field="*{name}" class="form-control form-control-sm input-small">
+        </div>
+        <div class="col-md-1">
+          <label class="small-label">Age</label>
+          <input th:field="*{age}" type="number" class="form-control form-control-sm input-small">
+        </div>
+        <div class="col-md-1">
+          <label class="small-label">Sex</label>
+          <input th:field="*{sex}" class="form-control form-control-sm input-small">
+        </div>
+        <div class="col-md-2">
+          <label class="small-label">Weight <span class="unit-hint">(kg)</span></label>
+          <input th:field="*{weightKg}" type="number" step="0.1" class="form-control form-control-sm input-small">
+        </div>
+        <div class="col-md-2">
+          <label class="small-label">Height <span class="unit-hint">(cm)</span></label>
+          <input th:field="*{heightCm}" type="number" step="0.1" class="form-control form-control-sm input-small">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 — M-MODE MEASUREMENTS -->
+    <div class="section-block">
+      <div class="section-title">
+        <span>2 — M-Mode Measurements</span>
+        <span class="text-muted small">Dimensions / Systolic Function</span>
+      </div>
+
+      <div class="row g-2">
+        <!-- IVSd -->
+        <div class="col-md-2">
+          <label class="small-label">IVSd <span class="unit-hint">(cm)</span></label>
+          <input th:field="*{ivsd}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['ivsd'].min} + '–' + ${refs.ranges['ivsd'].max} + ' ' + ${refs.ranges['ivsd'].unit}"></div>
+        </div>
+
+        <!-- LVIDd -->
+        <div class="col-md-2">
+          <label class="small-label">LVIDd <span class="unit-hint">(cm)</span></label>
+          <input th:field="*{lvidd}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lvidd'].min} + '–' + ${refs.ranges['lvidd'].max} + ' ' + ${refs.ranges['lvidd'].unit}"></div>
+        </div>
+
+        <!-- LVPWd -->
+        <div class="col-md-2">
+          <label class="small-label">LVPWd <span class="unit-hint">(cm)</span></label>
+          <input th:field="*{lvpwd}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lvpwd'].min} + '–' + ${refs.ranges['lvpwd'].max} + ' ' + ${refs.ranges['lvpwd'].unit}"></div>
+        </div>
+
+        <!-- IVSs -->
+        <div class="col-md-2">
+          <label class="small-label">IVSs <span class="unit-hint">(cm)</span></label>
+          <input th:field="*{ivss}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['ivss'].min} + '–' + ${refs.ranges['ivss'].max} + ' ' + ${refs.ranges['ivss'].unit}"></div>
+        </div>
+
+        <!-- LVIDs -->
+        <div class="col-md-2">
+          <label class="small-label">LVIDs <span class="unit-hint">(cm)</span></label>
+          <input th:field="*{lvids}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lvids'].min} + '–' + ${refs.ranges['lvids'].max} + ' ' + ${refs.ranges['lvids'].unit}"></div>
+        </div>
+
+        <!-- LVPWs -->
+        <div class="col-md-2">
+          <label class="small-label">LVPWs <span class="unit-hint">(cm)</span></label>
+          <input th:field="*{lvpws}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lvpws'].min} + '–' + ${refs.ranges['lvpws'].max} + ' ' + ${refs.ranges['lvpws'].unit}"></div>
+        </div>
+
+        <!-- FS -->
+        <div class="col-md-2">
+          <label class="small-label">FS <span class="unit-hint">(%)</span></label>
+          <input th:field="*{fs}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['fs'].min} + '–' + ${refs.ranges['fs'].max} + ' ' + ${refs.ranges['fs'].unit}"></div>
+        </div>
+
+        <!-- EF -->
+        <div class="col-md-2">
+          <label class="small-label">EF <span class="unit-hint">(%)</span></label>
+          <input th:field="*{ef}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['ef'].min} + '–' + ${refs.ranges['ef'].max} + ' ' + ${refs.ranges['ef'].unit}"></div>
+        </div>
+
+        <!-- LV Mass -->
+        <div class="col-md-2">
+          <label class="small-label">LV Mass <span class="unit-hint">(g)</span></label>
+          <input th:field="*{lvMass}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lv_mass'].min} + '–' + ${refs.ranges['lv_mass'].max} + ' ' + ${refs.ranges['lv_mass'].unit}"></div>
+        </div>
+
+        <!-- LV Mass Index -->
+        <div class="col-md-2">
+          <label class="small-label">LV Mass Index <span class="unit-hint">(g/m²)</span></label>
+          <input th:field="*{lvMassIndex}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lv_mass_index'].min} + '–' + ${refs.ranges['lv_mass_index'].max} + ' ' + ${refs.ranges['lv_mass_index'].unit}"></div>
+        </div>
+
+        <!-- LA Diameter -->
+        <div class="col-md-2">
+          <label class="small-label">LA Diameter <span class="unit-hint">(cm)</span></label>
+          <input th:field="*{laDiameter}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ≤ ' + ${refs.max_limits['la_diameter'].max} + ' ' + ${refs.max_limits['la_diameter'].unit}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 — LV VOLUMES / AORTIC ROOT / OTHER -->
+    <div class="section-block">
+      <div class="section-title">
+        <span>3 — LV Volumes / Other Measurements</span>
+        <span class="text-muted small">Volumes / Ratios / RV</span>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-2">
+          <label class="small-label">LV EDV <span class="unit-hint">(ml)</span></label>
+          <input th:field="*{lvEdv}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lv_edv'].min} + '–' + ${refs.ranges['lv_edv'].max} + ' ' + ${refs.ranges['lv_edv'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">LV ESV <span class="unit-hint">(ml)</span></label>
+          <input th:field="*{lvEsv}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lv_esv'].min} + '–' + ${refs.ranges['lv_esv'].max} + ' ' + ${refs.ranges['lv_esv'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">LV EDV Index <span class="unit-hint">(ml/m²)</span></label>
+          <input th:field="*{lvEdvIndex}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lv_edv_index'].min} + '–' + ${refs.ranges['lv_edv_index'].max} + ' ' + ${refs.ranges['lv_edv_index'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">LV ESV Index <span class="unit-hint">(ml/m²)</span></label>
+          <input th:field="*{lvEsvIndex}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['lv_esv_index'].min} + '–' + ${refs.ranges['lv_esv_index'].max} + ' ' + ${refs.ranges['lv_esv_index'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">RVD <span class="unit-hint">(mm)</span></label>
+          <input th:field="*{rvdMm}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['rvd_mm'].min} + '–' + ${refs.ranges['rvd_mm'].max} + ' ' + ${refs.ranges['rvd_mm'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">Aortic Root <span class="unit-hint">(mm)</span></label>
+          <input th:field="*{aorticRootMm}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['aortic_root_mm'].min} + '–' + ${refs.ranges['aortic_root_mm'].max} + ' ' + ${refs.ranges['aortic_root_mm'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">LA/Ao Ratio</label>
+          <input th:field="*{laAoRatio}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ≤ ' + ${refs.max_limits['la_ao_ratio'].max}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">RMT</label>
+          <input th:field="*{rmtValue}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ≤ ' + ${refs.max_limits['rmt'].max}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">Stroke Volume <span class="unit-hint">(ml)</span></label>
+          <input th:field="*{strokeVolume}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['stroke_volume'].min} + '–' + ${refs.ranges['stroke_volume'].max} + ' ' + ${refs.ranges['stroke_volume'].unit}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 — MITRAL VALVE DOPPLER -->
+    <div class="section-block">
+      <div class="section-title">
+        <span>4 — Mitral Valve Doppler</span>
+        <span class="text-muted small">E/A, PHT, MVA, Mean PG</span>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-2">
+          <label class="small-label">MV E <span class="unit-hint">(m/s)</span></label>
+          <input th:field="*{mvE}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.valve_velocities['mv'].min} + '–' + ${refs.valve_velocities['mv'].max} + ' ' + ${refs.valve_velocities['mv'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">MV A <span class="unit-hint">(m/s)</span></label>
+          <input th:field="*{mvA}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['mv_a'].min} + '–' + ${refs.ranges['mv_a'].max} + ' ' + ${refs.ranges['mv_a'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">MV E/A Ratio</label>
+          <input th:field="*{mvEaRatio}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['mv_ea'].min} + '–' + ${refs.ranges['mv_ea'].max}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">PHT <span class="unit-hint">(ms)</span></label>
+          <input th:field="*{mvPhtMs}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ≤ ' + ${refs.max_limits['mv_pht'].max} + ' ' + ${refs.max_limits['mv_pht'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">MVA (PHT) <span class="unit-hint">(cm²)</span></label>
+          <input th:field="*{mvAreaByPht}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.normal_valve_area['mv'].min} + '–' + ${refs.normal_valve_area['mv'].max} + ' ' + ${refs.normal_valve_area['mv'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">Mean PG <span class="unit-hint">(mmHg)</span></label>
+          <input th:field="*{mvMeanPg}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ≤ ' + ${refs.max_limits['mv_mean_pg'].max} + ' ' + ${refs.max_limits['mv_mean_pg'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">MVA (Continuity) <span class="unit-hint">(cm²)</span></label>
+          <input th:field="*{mvAreaByContEq}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ≥ ' + ${refs.min_limits['mv_area_continuity'].min} + ' ' + ${refs.min_limits['mv_area_continuity'].unit}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 — PULMONIC VALVE -->
+    <div class="section-block">
+      <div class="section-title">
+        <span>5 — Pulmonic Valve</span>
+        <span class="text-muted small">Vmax / Peak Gradient</span>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-2">
+          <label class="small-label">PV Vmax <span class="unit-hint">(m/s)</span></label>
+          <input th:field="*{pvVmax}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['pv_vmax'].min} + '–' + ${refs.ranges['pv_vmax'].max} + ' ' + ${refs.ranges['pv_vmax'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">PV PG <span class="unit-hint">(mmHg)</span></label>
+          <input th:field="*{pvPg}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ≤ ' + ${refs.max_limits['pv_pg'].max} + ' ' + ${refs.max_limits['pv_pg'].unit}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 — TRICUSPID VALVE -->
+    <div class="section-block">
+      <div class="section-title">
+        <span>6 — Tricuspid Valve</span>
+        <span class="text-muted small">Vmax / Gradient / Area</span>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-2">
+          <label class="small-label">TV Vmax <span class="unit-hint">(m/s)</span></label>
+          <input th:field="*{tvVmax}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.valve_velocities['tv'].min} + '–' + ${refs.valve_velocities['tv'].max} + ' ' + ${refs.valve_velocities['tv'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">TV PG <span class="unit-hint">(mmHg)</span></label>
+          <input th:field="*{tvPg}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ≤ ' + ${refs.max_limits['tv_pg'].max} + ' ' + ${refs.max_limits['tv_pg'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">TV Area <span class="unit-hint">(cm²)</span></label>
+          <input th:field="*{tvArea}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.normal_valve_area['tv'].min} + '–' + ${refs.normal_valve_area['tv'].max} + ' ' + ${refs.normal_valve_area['tv'].unit}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 — DIASTOLIC FUNCTION / OTHER -->
+    <div class="section-block">
+      <div class="section-title">
+        <span>7 — Diastolic / Advanced</span>
+        <span class="text-muted small">E/e′, DT, IVRT, GLS, TAPSE</span>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-2">
+          <label class="small-label">E/A</label>
+          <input th:field="*{eaRatio}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['ea_ratio'].min} + '–' + ${refs.ranges['ea_ratio'].max}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">E/e′</label>
+          <input th:field="*{eePrimeRatio}" type="number" step="0.01" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Normal < ' + ${refs.categories.ee_prime.normal_max} + ', Borderline ≤ ' + ${refs.categories.ee_prime.borderline_max}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">Deceleration Time <span class="unit-hint">(ms)</span></label>
+          <input th:field="*{decelTimeMs}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['decel_time'].min} + '–' + ${refs.ranges['decel_time'].max} + ' ' + ${refs.ranges['decel_time'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">IVRT <span class="unit-hint">(ms)</span></label>
+          <input th:field="*{ivrtMs}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Ref: ' + ${refs.ranges['ivrt'].min} + '–' + ${refs.ranges['ivrt'].max} + ' ' + ${refs.ranges['ivrt'].unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">GLS <span class="unit-hint">(%)</span></label>
+          <input th:field="*{gls}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Normal: ' + ${refs.categories.gls.normal_min} + ' to ' + ${refs.categories.gls.normal_max} + ' ' + ${refs.categories.gls.unit}"></div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="small-label">TAPSE <span class="unit-hint">(mm)</span></label>
+          <input th:field="*{tapseMm}" type="number" step="0.1" class="form-control form-control-sm input-small">
+          <div class="ref-text" th:if="${refs != null}"
+               th:text="'Normal ≥ ' + ${refs.categories.tapse_mm.normal_min} + ', Borderline ≥ ' + ${refs.categories.tapse_mm.borderline_min} + ' ' + ${refs.categories.tapse_mm.unit}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 — CAROTID DOPPLER -->
+    <div class="section-block">
+      <div class="section-title">
+        <span>8 — Carotid Doppler Study</span>
+        <span class="text-muted small">ICA PSV / EDV / Ratio</span>
+      </div>
+
+      <table class="table table-bordered table-sm w-auto">
+        <thead class="table-light">
+        <tr>
+          <th>Parameter</th>
+          <th>Right</th>
+          <th>Left</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td>ICA PSV</td>
+          <td><input th:field="*{right.icaPsv}" class="form-control form-control-sm carotid-input" type="number" step="0.1"></td>
+          <td><input th:field="*{left.icaPsv}" class="form-control form-control-sm carotid-input" type="number" step="0.1"></td>
+        </tr>
+        <tr>
+          <td>ICA EDV</td>
+          <td><input th:field="*{right.icaEdv}" class="form-control form-control-sm carotid-input" type="number" step="0.1"></td>
+          <td><input th:field="*{left.icaEdv}" class="form-control form-control-sm carotid-input" type="number" step="0.1"></td>
+        </tr>
+        <tr>
+          <td>ICA / CCA Ratio</td>
+          <td><input th:field="*{right.icaCcaRatio}" class="form-control form-control-sm carotid-input" type="number" step="0.01"></td>
+          <td><input th:field="*{left.icaCcaRatio}" class="form-control form-control-sm carotid-input" type="number" step="0.01"></td>
+        </tr>
+        </tbody>
+      </table>
+
+      <div class="ref-text" th:if="${refs != null}">
+        <div><strong>Carotid rules:</strong></div>
+        <div th:text="'Normal: PSV < ' + ${refs.carotid.normal.psv_max} + ', EDV < ' + ${refs.carotid.normal.edv_max} + ', Ratio < ' + ${refs.carotid.normal.ratio_max}"></div>
+        <div th:text="'Moderate: PSV ' + ${refs.carotid.moderate.psv_min} + '–' + ${refs.carotid.moderate.psv_max} + ', EDV ' + ${refs.carotid.moderate.edv_min} + '–' + ${refs.carotid.moderate.edv_max} + ', Ratio ' + ${refs.carotid.moderate.ratio_min} + '–' + ${refs.carotid.moderate.ratio_max}"></div>
+        <div th:text="'Severe: PSV > ' + ${refs.carotid.severe.psv_min} + ', EDV > ' + ${refs.carotid.severe.edv_min} + ', Ratio > ' + ${refs.carotid.severe.ratio_min}"></div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="text-center mt-4 mb-5">
+      <button class="btn btn-primary px-5 py-2">
+        Generate Report
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

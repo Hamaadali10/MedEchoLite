@@ -1,0 +1,56 @@
+.section-block {
+    background: #ffffff;
+    border: 1px solid #d0d0d0;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 18px;
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: 16px;
+    color: #0b4d88;
+    margin-bottom: 12px;
+}
+
+.small-label {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.input-small {
+    height: 26px !important;
+    font-size: 12px;
+    padding: 2px 6px !important;
+}
+
+.carotid-input {
+    width: 90px;
+    height: 24px !important;
+    font-size: 12px !important;
+}
+
+/* ✅ New: reference range helper text under inputs */
+.ref-text {
+    font-size: 11px;
+    color: #6c757d;
+    margin-top: 2px;
+    line-height: 1.1;
+}
+
+/* ✅ New: flags styling on report page */
+.flag-normal {
+    color: #1a7f37;
+    font-weight: 600;
+}
+
+.flag-abnormal {
+    color: #b42318;
+    font-weight: 700;
+}
+
+/* ✅ Optional: make tables slightly cleaner if needed */
+.styled-table th {
+    background: #e9eef2;
+}

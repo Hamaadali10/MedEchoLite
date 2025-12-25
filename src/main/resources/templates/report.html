@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>MedEchoLite – Echocardiography Report</title>
+
+  <link rel="stylesheet" th:href="@{/styles.css}">
+
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; background:#f7f7f7; color:#222; margin:0; padding:0; }
+    .app-header { text-align:center; background:#0b3c5d; color:#fff; padding:20px; }
+    .app-header h1 { margin:0; font-size:24px; letter-spacing:.5px; }
+    .container { max-width:1100px; margin:20px auto; padding:0 20px; }
+    .section-card { background:#fff; padding:20px; margin-bottom:20px; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+    .section-card h2 { margin-top:0; border-bottom:2px solid #0b3c5d; padding-bottom:6px; font-size:18px; }
+    .grid-3col { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+    .form-card { padding:10px; background:#f2f4f6; border-radius:4px; font-size:14px; }
+    .styled-table { width:100%; border-collapse:collapse; margin-top:10px; }
+    .styled-table th, .styled-table td { border:1px solid #ccc; padding:8px 10px; font-size:14px; vertical-align:top; }
+    .styled-table th { background:#e9eef2; text-align:left; }
+    .flag-normal { color:#1a7f37; font-weight:600; }
+    .flag-abnormal { color:#b42318; font-weight:700; }
+    .muted { color:#6c757d; font-size:12px; }
+    .submit-container { text-align:center; margin:30px 0; }
+    .submit-btn { padding:10px 20px; font-size:14px; background:#0b3c5d; color:#fff; border:none; border-radius:4px; cursor:pointer; }
+    @media print {
+      body { background:#fff; }
+      .submit-container { display:none; }
+      .section-card { box-shadow:none; border:1px solid #ccc; }
+    }
+    .patient-line{
+  display:flex;
+  flex-wrap:wrap;          /* will wrap only if space is not enough */
+  gap:18px;
+  align-items:center;
+  background:#f2f4f6;
+  border-radius:4px;
+  padding:10px 12px;
+  font-size:14px;
+}
+
+.patient-line span{
+  white-space:nowrap;      /* keeps each field on one piece */
+}
+
+@media print{
+  .patient-line{
+    background:#fff;        /* cleaner printing */
+    border:1px solid #ccc;
+    padding:8px 10px;
+    gap:14px;
+    font-size:12px;
+  }
+}
+@media print{
+  .comment-space{
+    min-height: 220px; /* blank space for handwritten comment */
+  }
+}
+
+  </style>
+</head>
+
+<body>
+
+<!--<header class="app-header">-->
+<!--  <h1>Echocardiography Report</h1>-->
+<!--  <div>MedEchoLite – Diagnostic Summary</div>-->
+<!--</header>-->
+
+<div class="container">
+
+  <!-- ================= Patient Information ================= -->
+<!--  <section class="section-card">-->
+<!--    <h2>Patient Information</h2>-->
+
+<!--    <div class="grid-3col">-->
+<!--      <div class="form-card"><b>Name:</b> <span th:text="${result.patient.name}">—</span></div>-->
+<!--      <div class="form-card"><b>Age:</b> <span th:text="${result.patient.age}">—</span></div>-->
+<!--      <div class="form-card"><b>Sex:</b> <span th:text="${result.patient.sex}">—</span></div>-->
+<!--      <div class="form-card"><b>Weight:</b> <span th:text="${result.patient.weightKg}">—</span> kg</div>-->
+<!--      <div class="form-card"><b>Height:</b> <span th:text="${result.patient.heightCm}">—</span> cm</div>-->
+<!--      <div class="form-card"><b>BMI:</b><span th:text="${result.patient.bmi != null ? #numbers.formatDecimal(result.patient.bmi, 1, 2) : '—'}">—</span>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </section>-->
+  <!-- ================= Patient Information (ONE LINE) ================= -->
+  <section class="section-card">
+    <h2>Patient Information</h2>
+
+    <div class="patient-line">
+      <span><b>Name:</b> <span th:text="${result.patient.name}">—</span></span>
+      <span><b>Age:</b> <span th:text="${result.patient.age}">—</span></span>
+      <span><b>Sex:</b> <span th:text="${result.patient.sex}">—</span></span>
+      <span><b>Weight:</b> <span th:text="${result.patient.weightKg}">—</span> kg</span>
+      <span><b>Height:</b> <span th:text="${result.patient.heightCm}">—</span> cm</span>
+      <span><b>BMI:</b>
+      <span th:text="${result.patient.bmi != null ? #numbers.formatDecimal(result.patient.bmi, 1, 2) : '—'}">—</span>
+    </span>
+    </div>
+  </section>
+
+
+  <!--  &lt;!&ndash; ================= Computed Echocardiographic Parameters ================= &ndash;&gt;-->
+<!--  <section class="section-card">-->
+<!--    <h2>Computed Echocardiographic Parameters</h2>-->
+
+<!--    <table class="styled-table">-->
+<!--      <thead>-->
+<!--      <tr>-->
+<!--        <th>Parameter</th>-->
+<!--        <th>Computed Value</th>-->
+<!--      </tr>-->
+<!--      </thead>-->
+<!--      <tbody>-->
+<!--      <tr th:each="c : ${result.computed}">-->
+<!--        <td th:text="${c.key}">Parameter</td>-->
+<!--        <td th:text="${c.value}">Value</td>-->
+<!--      </tr>-->
+<!--      </tbody>-->
+<!--    </table>-->
+<!--    <div class="muted mt-2">Computed values are generated only when the corresponding input was not provided.</div>-->
+<!--  </section>-->
+
+  <!-- ================= Detailed Measurements (Patient Value + Reference + Interpretation) ================= -->
+  <section class="section-card">
+    <h2>Measurements – Patient Value vs Reference Range</h2>
+
+    <table class="styled-table">
+      <thead>
+      <tr>
+        <th style="width:26%;">Measurement</th>
+        <th style="width:22%;">Patient Value</th>
+        <th style="width:28%;">Reference Value</th>
+        <th style="width:24%;">Interpretation</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <!-- Helper rows: we list the important items explicitly so we can show patient value + reference -->
+
+      <!-- M-Mode -->
+      <tr>
+        <td>IVSd</td>
+        <td th:text="${result.request.ivsd}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['ivsd'].min} + '–' + ${refs.ranges['ivsd'].max} + ' ' + ${refs.ranges['ivsd'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['IVSd']}"
+                th:classappend="${result.flags['IVSd'] != null && (result.flags['IVSd'].contains('High') || result.flags['IVSd'].contains('Low') || result.flags['IVSd'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>LVIDd</td>
+        <td th:text="${result.request.lvidd}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['lvidd'].min} + '–' + ${refs.ranges['lvidd'].max} + ' ' + ${refs.ranges['lvidd'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['LVIDd']}"
+                th:classappend="${result.flags['LVIDd'] != null && (result.flags['LVIDd'].contains('High') || result.flags['LVIDd'].contains('Low') || result.flags['LVIDd'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>LVPWd</td>
+        <td th:text="${result.request.lvpwd}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['lvpwd'].min} + '–' + ${refs.ranges['lvpwd'].max} + ' ' + ${refs.ranges['lvpwd'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['LVPWd']}"
+                th:classappend="${result.flags['LVPWd'] != null && (result.flags['LVPWd'].contains('High') || result.flags['LVPWd'].contains('Low') || result.flags['LVPWd'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>IVSs</td>
+        <td th:text="${result.request.ivss}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['ivss'].min} + '–' + ${refs.ranges['ivss'].max} + ' ' + ${refs.ranges['ivss'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['IVSs']}"
+                th:classappend="${result.flags['IVSs'] != null && (result.flags['IVSs'].contains('High') || result.flags['IVSs'].contains('Low') || result.flags['IVSs'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>LVIDs</td>
+        <td th:text="${result.request.lvids}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['lvids'].min} + '–' + ${refs.ranges['lvids'].max} + ' ' + ${refs.ranges['lvids'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['LVIDs']}"
+                th:classappend="${result.flags['LVIDs'] != null && (result.flags['LVIDs'].contains('High') || result.flags['LVIDs'].contains('Low') || result.flags['LVIDs'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>LVPWs</td>
+        <td th:text="${result.request.lvpws}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['lvpws'].min} + '–' + ${refs.ranges['lvpws'].max} + ' ' + ${refs.ranges['lvpws'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['LVPWs']}"
+                th:classappend="${result.flags['LVPWs'] != null && (result.flags['LVPWs'].contains('High') || result.flags['LVPWs'].contains('Low') || result.flags['LVPWs'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>FS (%)</td>
+        <td th:text="${result.request.fs}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['fs'].min} + '–' + ${refs.ranges['fs'].max} + ' ' + ${refs.ranges['fs'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['FS%']}"
+                th:classappend="${result.flags['FS%'] != null && (result.flags['FS%'].contains('High') || result.flags['FS%'].contains('Low') || result.flags['FS%'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>EF (%)</td>
+        <td th:text="${result.request.ef}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['ef'].min} + '–' + ${refs.ranges['ef'].max} + ' ' + ${refs.ranges['ef'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['EF%']}"
+                th:classappend="${result.flags['EF%'] != null && (result.flags['EF%'].contains('High') || result.flags['EF%'].contains('Low') || result.flags['EF%'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <!-- Mitral Valve -->
+      <tr>
+        <td>MV E (m/s)</td>
+        <td th:text="${result.request.mvE}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.valve_velocities['mv'].min} + '–' + ${refs.valve_velocities['mv'].max} + ' ' + ${refs.valve_velocities['mv'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['MV E (m/s)']}"
+                th:classappend="${result.flags['MV E (m/s)'] != null && (result.flags['MV E (m/s)'].contains('High') || result.flags['MV E (m/s)'].contains('Low') || result.flags['MV E (m/s)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>MV A (m/s)</td>
+        <td th:text="${result.request.mvA}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['mv_a'].min} + '–' + ${refs.ranges['mv_a'].max} + ' ' + ${refs.ranges['mv_a'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['MV A (m/s)']}"
+                th:classappend="${result.flags['MV A (m/s)'] != null && (result.flags['MV A (m/s)'].contains('High') || result.flags['MV A (m/s)'].contains('Low') || result.flags['MV A (m/s)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>MV E/A</td>
+        <td th:text="${result.request.mvEaRatio}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['mv_ea'].min} + '–' + ${refs.ranges['mv_ea'].max}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['MV E/A']}"
+                th:classappend="${result.flags['MV E/A'] != null && (result.flags['MV E/A'].contains('High') || result.flags['MV E/A'].contains('Low') || result.flags['MV E/A'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>MV PHT (ms)</td>
+        <td th:text="${result.request.mvPhtMs}">—</td>
+        <td th:if="${refs != null}" th:text="'≤ ' + ${refs.max_limits['mv_pht'].max} + ' ' + ${refs.max_limits['mv_pht'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['MV PHT (ms)']}"
+                th:classappend="${result.flags['MV PHT (ms)'] != null && (result.flags['MV PHT (ms)'].contains('High') || result.flags['MV PHT (ms)'].contains('Low') || result.flags['MV PHT (ms)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>MV Area (PHT) (cm²)</td>
+        <td th:text="${result.request.mvAreaByPht}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.normal_valve_area['mv'].min} + '–' + ${refs.normal_valve_area['mv'].max} + ' ' + ${refs.normal_valve_area['mv'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['MV Area (PHT) (cm²)']}"
+                th:classappend="${result.flags['MV Area (PHT) (cm²)'] != null && (result.flags['MV Area (PHT) (cm²)'].contains('High') || result.flags['MV Area (PHT) (cm²)'].contains('Low') || result.flags['MV Area (PHT) (cm²)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>MV Mean PG (mmHg)</td>
+        <td th:text="${result.request.mvMeanPg}">—</td>
+        <td th:if="${refs != null}" th:text="'≤ ' + ${refs.max_limits['mv_mean_pg'].max} + ' ' + ${refs.max_limits['mv_mean_pg'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['MV Mean PG (mmHg)']}"
+                th:classappend="${result.flags['MV Mean PG (mmHg)'] != null && (result.flags['MV Mean PG (mmHg)'].contains('High') || result.flags['MV Mean PG (mmHg)'].contains('Low') || result.flags['MV Mean PG (mmHg)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <!-- PV -->
+      <tr>
+        <td>PV Vmax (m/s)</td>
+        <td th:text="${result.request.pvVmax}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['pv_vmax'].min} + '–' + ${refs.ranges['pv_vmax'].max} + ' ' + ${refs.ranges['pv_vmax'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['PV Vmax (m/s)']}"
+                th:classappend="${result.flags['PV Vmax (m/s)'] != null && (result.flags['PV Vmax (m/s)'].contains('High') || result.flags['PV Vmax (m/s)'].contains('Low') || result.flags['PV Vmax (m/s)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>PV PG (mmHg)</td>
+        <td th:text="${result.request.pvPg}">—</td>
+        <td th:if="${refs != null}" th:text="'≤ ' + ${refs.max_limits['pv_pg'].max} + ' ' + ${refs.max_limits['pv_pg'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['PV PG (mmHg)']}"
+                th:classappend="${result.flags['PV PG (mmHg)'] != null && (result.flags['PV PG (mmHg)'].contains('High') || result.flags['PV PG (mmHg)'].contains('Low') || result.flags['PV PG (mmHg)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <!-- TV -->
+      <tr>
+        <td>TV Vmax (m/s)</td>
+        <td th:text="${result.request.tvVmax}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.valve_velocities['tv'].min} + '–' + ${refs.valve_velocities['tv'].max} + ' ' + ${refs.valve_velocities['tv'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['TV Vmax (m/s)']}"
+                th:classappend="${result.flags['TV Vmax (m/s)'] != null && (result.flags['TV Vmax (m/s)'].contains('High') || result.flags['TV Vmax (m/s)'].contains('Low') || result.flags['TV Vmax (m/s)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>TV PG (mmHg)</td>
+        <td th:text="${result.request.tvPg}">—</td>
+        <td th:if="${refs != null}" th:text="'≤ ' + ${refs.max_limits['tv_pg'].max} + ' ' + ${refs.max_limits['tv_pg'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['TV PG (mmHg)']}"
+                th:classappend="${result.flags['TV PG (mmHg)'] != null && (result.flags['TV PG (mmHg)'].contains('High') || result.flags['TV PG (mmHg)'].contains('Low') || result.flags['TV PG (mmHg)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>TV Area (cm²)</td>
+        <td th:text="${result.request.tvArea}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.normal_valve_area['tv'].min} + '–' + ${refs.normal_valve_area['tv'].max} + ' ' + ${refs.normal_valve_area['tv'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['TV Area (cm²)']}"
+                th:classappend="${result.flags['TV Area (cm²)'] != null && (result.flags['TV Area (cm²)'].contains('High') || result.flags['TV Area (cm²)'].contains('Low') || result.flags['TV Area (cm²)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <!-- Diastolic -->
+      <tr>
+        <td>E/A</td>
+        <td th:text="${result.request.eaRatio}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['ea_ratio'].min} + '–' + ${refs.ranges['ea_ratio'].max}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['E/A']}"
+                th:classappend="${result.flags['E/A'] != null && (result.flags['E/A'].contains('High') || result.flags['E/A'].contains('Low') || result.flags['E/A'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>E/e′</td>
+        <td th:text="${result.request.eePrimeRatio}">—</td>
+        <td th:if="${refs != null}" th:text="'Normal < ' + ${refs.categories.ee_prime.normal_max} + ', Borderline ≤ ' + ${refs.categories.ee_prime.borderline_max}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['E/e′']}"
+                th:classappend="${result.flags['E/e′'] != null && (result.flags['E/e′'].contains('High') || result.flags['E/e′'].contains('Low') || result.flags['E/e′'].contains('Abnormal') || result.flags['E/e′'].contains('Elevated'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>Deceleration Time (ms)</td>
+        <td th:text="${result.request.decelTimeMs}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['decel_time'].min} + '–' + ${refs.ranges['decel_time'].max} + ' ' + ${refs.ranges['decel_time'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['Deceleration Time (ms)']}"
+                th:classappend="${result.flags['Deceleration Time (ms)'] != null && (result.flags['Deceleration Time (ms)'].contains('High') || result.flags['Deceleration Time (ms)'].contains('Low') || result.flags['Deceleration Time (ms)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>IVRT (ms)</td>
+        <td th:text="${result.request.ivrtMs}">—</td>
+        <td th:if="${refs != null}" th:text="${refs.ranges['ivrt'].min} + '–' + ${refs.ranges['ivrt'].max} + ' ' + ${refs.ranges['ivrt'].unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['IVRT (ms)']}"
+                th:classappend="${result.flags['IVRT (ms)'] != null && (result.flags['IVRT (ms)'].contains('High') || result.flags['IVRT (ms)'].contains('Low') || result.flags['IVRT (ms)'].contains('Abnormal'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>GLS (%)</td>
+        <td th:text="${result.request.gls}">—</td>
+        <td th:if="${refs != null}" th:text="'Normal: ' + ${refs.categories.gls.normal_min} + ' to ' + ${refs.categories.gls.normal_max} + ' ' + ${refs.categories.gls.unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['GLS']}"
+                th:classappend="${result.flags['GLS'] != null && (result.flags['GLS'].contains('Abnormal') || result.flags['GLS'].contains('High') || result.flags['GLS'].contains('Low'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>TAPSE (mm)</td>
+        <td th:text="${result.request.tapseMm}">—</td>
+        <td th:if="${refs != null}" th:text="'Normal ≥ ' + ${refs.categories.tapse_mm.normal_min} + ', Borderline ≥ ' + ${refs.categories.tapse_mm.borderline_min} + ' ' + ${refs.categories.tapse_mm.unit}">—</td>
+        <td th:unless="${refs != null}">—</td>
+        <td>
+          <span th:text="${result.flags['TAPSE']}"
+                th:classappend="${result.flags['TAPSE'] != null && (result.flags['TAPSE'].contains('Dysfunction') || result.flags['TAPSE'].contains('Abnormal') || result.flags['TAPSE'].contains('High') || result.flags['TAPSE'].contains('Low'))}
+                ? 'flag-abnormal' : 'flag-normal'">—</span>
+        </td>
+      </tr>
+
+      </tbody>
+    </table>
+
+    <div class="muted mt-2">
+      Reference values are loaded from <code>reference-values.yml</code>. Interpretation is calculated automatically.
+    </div>
+  </section>
+
+  <!-- ================= Carotid Doppler Interpretation ================= -->
+  <section class="section-card">
+    <h2>Carotid Doppler Interpretation</h2>
+
+    <table class="styled-table">
+      <thead>
+      <tr>
+        <th>Side</th>
+        <th>Patient Inputs</th>
+        <th>Interpretation</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td><b>Right</b></td>
+        <td>
+          PSV: <span th:text="${result.request.right.icaPsv}">—</span>,
+          EDV: <span th:text="${result.request.right.icaEdv}">—</span>,
+          Ratio: <span th:text="${result.request.right.icaCcaRatio}">—</span>
+        </td>
+        <td th:text="${result.carotidInterpretation['Right']}">—</td>
+      </tr>
+
+      <tr>
+        <td><b>Left</b></td>
+        <td>
+          PSV: <span th:text="${result.request.left.icaPsv}">—</span>,
+          EDV: <span th:text="${result.request.left.icaEdv}">—</span>,
+          Ratio: <span th:text="${result.request.left.icaCcaRatio}">—</span>
+        </td>
+        <td th:text="${result.carotidInterpretation['Left']}">—</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="muted mt-2" th:if="${refs != null}">
+      <div><b>Reference Rules (YAML):</b></div>
+      <div th:text="'Normal: PSV < ' + ${refs.carotid.normal.psv_max} + ', EDV < ' + ${refs.carotid.normal.edv_max} + ', Ratio < ' + ${refs.carotid.normal.ratio_max}"></div>
+      <div th:text="'Moderate: PSV ' + ${refs.carotid.moderate.psv_min} + '–' + ${refs.carotid.moderate.psv_max} + ', EDV ' + ${refs.carotid.moderate.edv_min} + '–' + ${refs.carotid.moderate.edv_max} + ', Ratio ' + ${refs.carotid.moderate.ratio_min} + '–' + ${refs.carotid.moderate.ratio_max}"></div>
+      <div th:text="'Severe: PSV > ' + ${refs.carotid.severe.psv_min} + ', EDV > ' + ${refs.carotid.severe.edv_min} + ', Ratio > ' + ${refs.carotid.severe.ratio_min}"></div>
+    </div>
+  </section>
+
+  <!-- ================= Report Footer ================= -->
+<!--  <section class="section-card">-->
+<!--    <h2>Conclusion</h2>-->
+<!--    <p>-->
+<!--      This echocardiographic study provides an objective assessment of cardiac structure-->
+<!--      and function. Findings should be interpreted in conjunction with the patient’s-->
+<!--      clinical presentation and other diagnostic data.-->
+<!--    </p>-->
+<!--  </section>-->
+  <section class="section-card">
+    <h2>Comment</h2>
+  </section>
+
+
+  <!-- Print / PDF -->
+  <div class="submit-container">
+    <button onclick="window.print()" class="submit-btn">
+      Download / Print PDF
+    </button>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,164 @@
+# ----------------------------
+# UNIVERSAL RANGES (min/max)
+# ----------------------------
+ranges:
+  # M-Mode / Dimensions
+  ivsd:        { min: 0.6,  max: 1.1,  unit: "cm" }
+  lvidd:       { min: 3.7,  max: 5.6,  unit: "cm" }
+  lvpwd:       { min: 0.6,  max: 1.1,  unit: "cm" }
+  ivss:        { min: 0.9,  max: 1.8,  unit: "cm" }
+  lvids:       { min: 2.0,  max: 4.0,  unit: "cm" }
+  lvpws:       { min: 0.9,  max: 1.8,  unit: "cm" }
+  fs:          { min: 28.0, max: 41.0, unit: "%" }
+  ef:          { min: 45.0, max: 90.0, unit: "%" }
+
+  lv_mass:         { min: 88.0, max: 224.0, unit: "g" }
+  lv_mass_index:   { min: 49.0, max: 115.0, unit: "g/m²" }
+
+  lv_edv:          { min: 67.0, max: 155.0, unit: "ml" }
+  lv_esv:          { min: 22.0, max: 58.0,  unit: "ml" }
+  lv_edv_index:    { min: 35.0, max: 75.0,  unit: "ml/m²" }
+  lv_esv_index:    { min: 12.0, max: 30.0,  unit: "ml/m²" }
+
+  rvd_mm:          { min: 20.0, max: 40.0, unit: "mm" }
+  aortic_root_mm:  { min: 20.0, max: 37.0, unit: "mm" }
+  stroke_volume:   { min: 60.0, max: 130.0, unit: "ml" }
+
+  # Doppler / Diastolic
+  mv_a:        { min: 0.2,  max: 0.9,  unit: "m/s" }
+  mv_ea:       { min: 0.8,  max: 2.0,  unit: "" }
+  pv_vmax:     { min: 0.6,  max: 1.0,  unit: "m/s" }
+  ea_ratio:    { min: 0.8,  max: 2.0,  unit: "" }
+  decel_time:  { min: 160.0, max: 240.0, unit: "ms" }
+  ivrt:        { min: 60.0,  max: 100.0, unit: "ms" }
+
+# ----------------------------
+# LIMITS (max-only / min-only)
+# ----------------------------
+max_limits:
+  la_diameter:     { max: 4.0,   unit: "cm" }
+  la_ao_ratio:     { max: 1.4,   unit: "" }
+  rmt:             { max: 0.45,  unit: "" }
+
+  mv_pht:          { max: 130.0, unit: "ms" }
+  mv_mean_pg:      { max: 5.0,   unit: "mmHg" }
+
+  pv_pg:           { max: 10.0,  unit: "mmHg" }
+  tv_pg:           { max: 5.0,   unit: "mmHg" }
+
+min_limits:
+  mv_area_continuity: { min: 2.0, unit: "cm²" }
+
+# ----------------------------
+# VALVE VELOCITIES
+# ----------------------------
+valve_velocities:
+  mv: { min: 0.6, max: 1.3, unit: "m/s" }
+  tv: { min: 0.3, max: 0.7, unit: "m/s" }
+
+# ----------------------------
+# NORMAL VALVE AREA (min/max)
+# ----------------------------
+normal_valve_area:
+  av: { min: 3.0, max: 5.0, unit: "cm²" }
+  mv: { min: 3.5, max: 5.5, unit: "cm²" }
+  tv: { min: 7.0, max: 9.0, unit: "cm²" }
+
+# ----------------------------
+# CATEGORY THRESHOLDS (not just High/Low)
+# ----------------------------
+categories:
+  ee_prime:
+    normal_max: 8
+    borderline_max: 15
+    unit: ""
+
+  gls:
+    normal_min: -22
+    normal_max: -18
+    unit: "%"
+
+  tapse_mm:
+    borderline_min: 16
+    normal_min: 17
+    unit: "mm"
+
+# ----------------------------
+# STENOSIS (severity grading)
+# ----------------------------
+stenosis:
+  aortic_stenosis:
+    vmax:
+      normal_max: 3.0
+      moderate_max: 4.4
+      severe_min: 4.5
+      unit: "m/s"
+
+  pulmonic_stenosis:
+    peak_gradient:
+      mild_min: 5
+      moderate_min: 30
+      severe_min: 64
+      unit: "mmHg"
+
+  mitral_stenosis:
+    mean_gradient:
+      mild_max: 5
+      moderate_max: 15
+      severe_min: 15
+      unit: "mmHg"
+    valve_area:
+      normal_min: 4.0
+      mild_min: 1.5
+      moderate_min: 1.1
+      severe_max: 1.0
+      unit: "cm²"
+    pht:
+      normal_min: 30
+      normal_max: 60
+      gray_min: 60
+      gray_max: 90
+      mild_min: 90
+      mild_max: 150
+      moderate_min: 150
+      moderate_max: 219
+      severe_min: 220
+      unit: "ms"
+
+  tricuspid_stenosis:
+    mean_gradient:
+      mild_max: 2
+      moderate_max: 6
+      severe_min: 7
+      unit: "mmHg"
+    valve_area:
+      normal_min: 7.0
+      normal_max: 9.0
+      severe_max: 2.0
+      unit: "cm²"
+
+# ----------------------------
+# CAROTID DOPPLER RULES
+# ----------------------------
+carotid:
+  normal:
+    psv_max: 125
+    edv_max: 40
+    ratio_max: 2.0
+
+  moderate:
+    psv_min: 125
+    psv_max: 230
+    edv_min: 40
+    edv_max: 100
+    ratio_min: 2.0
+    ratio_max: 4.0
+
+  severe:
+    psv_min: 230
+    edv_min: 100
+    ratio_min: 4.0
+
+  occlusion:
+    psv_max: 0
+    edv_max: 0
